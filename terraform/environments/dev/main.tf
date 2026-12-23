@@ -1,7 +1,13 @@
-module "network" {                        # 모듈 호출
-  source   = "../../modules/network"      # 모듈 위치
-  name     = "msp-dev"
-  vpc_cidr = "10.0.0.0/16"
+variable "enable_nat" {
+  type    = bool
+  default = false
+}
+
+module "network" {
+  source     = "../../modules/network"
+  name       = "msp-dev"
+  vpc_cidr   = "10.0.0.0/16"
+  enable_nat = var.enable_nat
   subnets = {
     public-a = { tier = "public", cidr = "10.0.0.0/24", az = "ap-northeast-2a" }
     public-c = { tier = "public", cidr = "10.0.1.0/24", az = "ap-northeast-2c" }
@@ -10,4 +16,10 @@ module "network" {                        # 모듈 호출
     db-a     = { tier = "db", cidr = "10.0.20.0/24", az = "ap-northeast-2a" }
     db-c     = { tier = "db", cidr = "10.0.21.0/24", az = "ap-northeast-2c" }
   }
+}
+
+module "security" {
+  source = "../../modules/security"
+  name   = "msp-dev"
+  vpc_id = module.network.vpc_id     # network 출력값 전달
 }
