@@ -8,3 +8,4 @@ crash.log
 *.pem
 *kubeconfig*
 .DS_Store
+backend.hcl
