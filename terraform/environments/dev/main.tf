@@ -23,3 +23,20 @@ module "security" {
   name   = "msp-dev"
   vpc_id = module.network.vpc_id     # network 출력값 전달
 }
+
+variable "enable_compute" {
+  type    = bool
+  default = false
+}
+
+module "compute" {
+  source            = "../../modules/compute"
+  count             = var.enable_compute ? 1 : 0   # 끄면 생성 안 함
+  depends_on        = [module.network]             # NAT 경로 먼저 준비
+  name              = "msp-dev"
+  vpc_id            = module.network.vpc_id
+  public_subnet_ids = [module.network.subnet_ids["public-a"], module.network.subnet_ids["public-c"]]
+  app_subnet_ids    = [module.network.subnet_ids["app-a"], module.network.subnet_ids["app-c"]]
+  alb_sg_id         = module.security.sg_ids["alb"]
+  app_sg_id         = module.security.sg_ids["app"]
+}
