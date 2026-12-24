@@ -40,3 +40,16 @@ module "compute" {
   alb_sg_id         = module.security.sg_ids["alb"]
   app_sg_id         = module.security.sg_ids["app"]
 }
+
+variable "enable_db" {
+  type    = bool
+  default = false
+}
+
+module "database" {
+  source     = "../../modules/database"
+  count      = var.enable_db ? 1 : 0
+  name       = "msp-dev"
+  subnet_ids = [module.network.subnet_ids["db-a"], module.network.subnet_ids["db-c"]]
+  db_sg_id   = module.security.sg_ids["db"]
+}
