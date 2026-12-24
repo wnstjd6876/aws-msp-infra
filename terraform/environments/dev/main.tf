@@ -53,3 +53,25 @@ module "database" {
   subnet_ids = [module.network.subnet_ids["db-a"], module.network.subnet_ids["db-c"]]
   db_sg_id   = module.security.sg_ids["db"]
 }
+
+variable "alert_email" { type = string }        # 알림 받을 이메일
+
+resource "aws_sns_topic" "alerts" {
+  name = "msp-dev-alerts"
+}
+
+resource "aws_sns_topic_subscription" "email" {
+  topic_arn = aws_sns_topic.alerts.arn
+  protocol  = "email"
+  endpoint  = var.alert_email
+}
+
+module "monitoring" {
+  source         = "../../modules/monitoring"
+  count          = var.enable_compute ? 1 : 0    # 서버가 있을 때만
+  name           = "msp-dev"
+  topic_arn      = aws_sns_topic.alerts.arn
+  alb_arn_suffix = module.compute[0].alb_arn_suffix
+  tg_arn_suffix  = module.compute[0].tg_arn_suffix
+  asg_name       = module.compute[0].asg_name
+}

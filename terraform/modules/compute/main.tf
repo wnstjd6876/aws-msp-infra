@@ -110,3 +110,7 @@ resource "aws_autoscaling_policy" "cpu" {
 }
 
 output "alb_dns" { value = aws_lb.this.dns_name }    # 접속 주소
+
+output "alb_arn_suffix" { value = aws_lb.this.arn_suffix }             # 지표용 ALB 식별값
+output "tg_arn_suffix" { value = aws_lb_target_group.app.arn_suffix }  # 대상 그룹 식별값
+output "asg_name" { value = aws_autoscaling_group.app.name }
